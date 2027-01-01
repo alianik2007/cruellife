@@ -53,7 +53,7 @@ export default async function LangLayout({
       <Footer
         lang={locale}
         showStaffLink={Boolean(user?.staffTier)}
-        canConnect={Boolean(user?.whitelisted || user?.staffTier)}
+        canConnect={Boolean(user?.whitelisted)}
       />
     </div>
   );

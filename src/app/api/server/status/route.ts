@@ -10,7 +10,7 @@ export async function GET() {
     getLiveServerInfo(),
     getSessionUser(),
   ]);
-  const canConnect = Boolean(user?.whitelisted || user?.staffTier);
+  const canConnect = Boolean(user?.whitelisted);
   const { connectUrl, connectCommand, ...publicInfo } = info;
   const db = getDb();
   const announcements = db

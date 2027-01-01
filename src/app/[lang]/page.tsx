@@ -38,7 +38,7 @@ export default async function HomePage({
     getLiveServerInfo(),
     getSessionUser(),
   ]);
-  const canConnect = Boolean(user?.whitelisted || user?.staffTier);
+  const canConnect = Boolean(user?.whitelisted);
   const db = getDb();
 
   const announcements = db

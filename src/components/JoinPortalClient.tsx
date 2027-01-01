@@ -29,7 +29,6 @@ interface ClientUser {
   username: string;
   globalName: string | null;
   whitelisted: boolean;
-  staffAccess?: boolean;
   isDemo: boolean;
 }
 
@@ -686,7 +685,7 @@ export function JoinPortalClient({
 
         {/* Sidebar */}
         <aside className="space-y-6 lg:col-span-4">
-          {isApproved || user?.staffAccess ? (
+          {isApproved ? (
             <div className="glass-card rounded-3xl p-6">
               <h3 className="font-display text-2xl font-bold uppercase text-white">
                 {t.join.connectBoxTitle}

@@ -87,7 +87,7 @@ export default async function JoinPage({
     )
     .all(user.discordId) as unknown as DbWhitelistApp[];
   const apps = rawApps.map((r) => ({ ...r }));
-  const canConnect = Boolean(user.whitelisted || user.staffTier);
+  const canConnect = Boolean(user.whitelisted);
 
   return (
     <JoinPortalClient
@@ -97,7 +97,6 @@ export default async function JoinPage({
         username: user.username,
         globalName: user.globalName,
         whitelisted: user.whitelisted,
-        staffAccess: Boolean(user.staffTier),
         isDemo: user.isDemo,
       }}
       initialApps={apps}
