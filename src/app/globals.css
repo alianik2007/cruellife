@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --cl-red: #dc2626;
+  --cl-green: #16a34a;
+  --cl-gold: #eab308;
+  --cl-snow: #f8fafc;
+}
+
+html {
+  background-color: #070a09;
+  color: #f8fafc;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: #070a09;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 15% -5%, rgba(220, 38, 38, 0.22), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 5%, rgba(22, 163, 74, 0.18), transparent 60%),
+    radial-gradient(ellipse 45% 30% at 50% 0%, rgba(234, 179, 8, 0.08), transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+  background-attachment: fixed;
+}
+
+/* Festive logo-color divider strip (Crimson → Gold → Holly Green) */
+.xmas-ribbon {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #b91c1c 0%,
+    #dc2626 22%,
+    #f8fafc 38%,
+    #eab308 50%,
+    #15803d 70%,
+    #16a34a 85%,
+    #dc2626 100%
+  );
+}
+
+.candy-border {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(220, 38, 38, 0.75) 0px,
+    rgba(220, 38, 38, 0.75) 10px,
+    rgba(248, 250, 252, 0.8) 10px,
+    rgba(248, 250, 252, 0.8) 20px,
+    rgba(22, 163, 74, 0.75) 20px,
+    rgba(22, 163, 74, 0.75) 30px
+  );
+}
+
+/* Subtle drifting snowflakes */
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 70%, transparent 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  animation-name: snowfall-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall-drift {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 16px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 16px) * -0.4), 106vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall-layer {
+    display: none;
+  }
+}
+
+.glass-card {
+  background: rgba(12, 16, 15, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(16px);
+}
+
+.glass-card-hover {
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.glass-card-hover:hover {
+  border-color: rgba(234, 179, 8, 0.32);
+  background: rgba(17, 23, 21, 0.84);
+  transform: translateY(-2px);
+}
+
+.input-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(7, 10, 9, 0.82);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9rem;
+  color: #f8fafc;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-field::placeholder {
+  color: rgba(161, 161, 170, 0.7);
+}
+
+.input-field:focus {
+  border-color: rgba(220, 38, 38, 0.75);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+/* Primary CTA — Logo Crimson Red with subtle gold glow */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 60%, #e11d48 100%);
+  border: 1px solid rgba(234, 179, 8, 0.38);
+  padding: 0.7rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 10px 26px -10px rgba(220, 38, 38, 0.65);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 30px -10px rgba(234, 179, 8, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Secondary CTA — Frost glass with holly-green hover */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.7rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #f8fafc;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: rgba(22, 163, 74, 0.45);
+}
+
+.btn-discord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  padding: 0.65rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 10px 24px -10px rgba(22, 163, 74, 0.55);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.btn-discord:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}

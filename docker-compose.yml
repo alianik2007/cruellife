@@ -1,0 +1,15 @@
+services:
+  cruellife-portal:
+    build: .
+    container_name: cruellife-portal
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      - DATABASE_PATH=/app/data/portal.db
+      - PORT=3000
+      - HOST=0.0.0.0
+    volumes:
+      - ./data:/app/data

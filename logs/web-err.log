@@ -1,0 +1,28 @@
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+Error: spawn C:\Program ENOENT
+    at ChildProcess._handle.onexit (node:internal/child_process:315:19)
+    at onErrorNT (node:internal/child_process:553:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on ChildProcess instance at:
+    at ChildProcess._handle.onexit (node:internal/child_process:321:12)
+    at onErrorNT (node:internal/child_process:553:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'spawn C:\\Program',
+  path: 'C:\\Program',
+  spawnargs: [
+    'Files\\nodejs\\node.exe',
+    'node_modules\\next\\dist\\bin\\next',
+    'start',
+    '-p',
+    '3000',
+    '-H',
+    '127.0.0.1'
+  ]
+}
+
+Node.js v26.11.1
