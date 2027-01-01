@@ -118,11 +118,12 @@ export async function GET(req: NextRequest) {
   });
 
   const wlRoleId = process.env.DISCORD_WHITELISTED_ROLE_ID?.trim();
-  if (wlRoleId && finalRoles.includes(wlRoleId)) {
+  if (wlRoleId) {
     const { getDb } = await import("@/lib/db");
+    const hasWl = finalRoles.includes(wlRoleId) ? 1 : 0;
     getDb()
-      .prepare("UPDATE users SET whitelisted = 1 WHERE discord_id = ?")
-      .run(discordUser.id);
+      .prepare("UPDATE users SET whitelisted = ? WHERE discord_id = ?")
+      .run(hasWl, discordUser.id);
   }
 
   const sessionToken = createSessionToken({

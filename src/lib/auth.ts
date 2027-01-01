@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import { getDb, type DbUser } from "./db";
-import type { StaffTier } from "./discord";
+import { getDb, getStaffGrant, type DbUser } from "./db";
+import { fetchGuildMemberRoles, resolveStaffTier, type StaffTier } from "./discord";
 
 export const SESSION_COOKIE_NAME = "rp_portal_session";
 export const OAUTH_STATE_COOKIE = "rp_oauth_state";
@@ -88,6 +88,11 @@ export function isDemoLoginEnabled(): boolean {
   return process.env.ALLOW_DEMO_LOGIN === "true";
 }
 
+const liveRoleCache = new Map<
+  string,
+  { roles: string[]; fetchedAt: number }
+>();
+
 export async function getSessionUser(): Promise<SessionUser | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
@@ -98,7 +103,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (payload.isDemo && !isDemoLoginEnabled()) return null;
 
   const db = getDb();
-  const row = db
+  let row = db
     .prepare("SELECT * FROM users WHERE discord_id = ?")
     .get(payload.discordId) as DbUser | undefined;
 
@@ -112,15 +117,63 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     }
   }
 
+  let whitelisted = row ? row.whitelisted === 1 : false;
+  let staffTier = (row?.staff_tier ?? payload.staffTier) as StaffTier | null;
+
+  // Live-sync Discord guild roles (cached 15s) so removing a role in Discord takes effect immediately
+  const wlRoleId = process.env.DISCORD_WHITELISTED_ROLE_ID?.trim();
+  if (!payload.isDemo && process.env.DISCORD_BOT_TOKEN?.trim() && process.env.DISCORD_GUILD_ID?.trim()) {
+    const cached = liveRoleCache.get(payload.discordId);
+    let freshRoles: string[] | null = null;
+    if (cached && Date.now() - cached.fetchedAt < 15_000) {
+      freshRoles = cached.roles;
+    } else {
+      freshRoles = await fetchGuildMemberRoles(payload.discordId);
+      if (freshRoles !== null) {
+        liveRoleCache.set(payload.discordId, {
+          roles: freshRoles,
+          fetchedAt: Date.now(),
+        });
+      }
+    }
+
+    if (freshRoles !== null) {
+      roles = freshRoles;
+      if (wlRoleId) {
+        whitelisted = freshRoles.includes(wlRoleId);
+      }
+      const tierRank = { staff: 1, moderator: 2, admin: 3 } as const;
+      const roleTier = resolveStaffTier(payload.discordId, freshRoles);
+      const grantedTier = getStaffGrant(payload.discordId);
+      staffTier =
+        roleTier && grantedTier
+          ? tierRank[roleTier] >= tierRank[grantedTier]
+            ? roleTier
+            : grantedTier
+          : roleTier || grantedTier;
+
+      if (row) {
+        db.prepare(
+          "UPDATE users SET roles_json = ?, whitelisted = ?, staff_tier = ? WHERE discord_id = ?"
+        ).run(
+          JSON.stringify(roles),
+          whitelisted ? 1 : 0,
+          staffTier,
+          payload.discordId
+        );
+      }
+    }
+  }
+
   return {
     discordId: payload.discordId,
     username: row?.username || payload.username,
     globalName: row?.global_name ?? payload.globalName,
     avatar: row?.avatar ?? payload.avatar,
-    staffTier: (row?.staff_tier ?? payload.staffTier) as StaffTier | null,
+    staffTier,
     isDemo: row ? row.is_demo === 1 : payload.isDemo,
     exp: payload.exp,
-    whitelisted: row ? row.whitelisted === 1 : false,
+    whitelisted,
     roles,
   };
 }

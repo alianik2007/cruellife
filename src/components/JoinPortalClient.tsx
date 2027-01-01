@@ -134,7 +134,7 @@ export function JoinPortalClient({
   const [scenarioNlr, setScenarioNlr] = useState("");
 
   const latestApp = apps[0] ?? null;
-  const isApproved = Boolean(liveWhitelisted || latestApp?.status === "approved");
+  const isApproved = Boolean(liveWhitelisted);
   const hasPending = latestApp?.status === "pending";
 
   // Progress steps completion
@@ -413,7 +413,8 @@ export function JoinPortalClient({
                   )}
 
                   {(latestApp.status === "rejected" ||
-                    latestApp.status === "needs_info") &&
+                    latestApp.status === "needs_info" ||
+                    (latestApp.status === "approved" && !isApproved)) &&
                     !showForm &&
                     liveWhitelistOpen && (
                       <button

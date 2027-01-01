@@ -169,14 +169,16 @@ export function resolveEffectiveTier(discordUserId, roleIds = []) {
 export function syncMemberRecord({ discordId, username, globalName, avatar, roles }) {
   const now = new Date().toISOString();
   const effectiveTier = resolveEffectiveTier(discordId, roles);
+  const wlRoleId = process.env.DISCORD_WHITELISTED_ROLE_ID?.trim();
+  const hasWlRole = wlRoleId ? (roles.includes(wlRoleId) ? 1 : 0) : null;
   const existing = db
-    .prepare("SELECT id, staff_tier FROM users WHERE discord_id = ?")
+    .prepare("SELECT id, staff_tier, whitelisted FROM users WHERE discord_id = ?")
     .get(discordId);
 
   if (existing) {
     db.prepare(`
       UPDATE users
-      SET username = ?, global_name = ?, avatar = ?, roles_json = ?, staff_tier = ?, last_login_at = ?
+      SET username = ?, global_name = ?, avatar = ?, roles_json = ?, staff_tier = ?, whitelisted = COALESCE(?, whitelisted), last_login_at = ?
       WHERE discord_id = ?
     `).run(
       username,
@@ -184,13 +186,14 @@ export function syncMemberRecord({ discordId, username, globalName, avatar, role
       avatar ?? null,
       JSON.stringify(roles),
       effectiveTier,
+      hasWlRole,
       now,
       discordId
     );
   } else {
     db.prepare(`
       INSERT INTO users (id, discord_id, username, global_name, avatar, roles_json, staff_tier, whitelisted, is_demo, last_login_at, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
     `).run(
       newId("usr_"),
       discordId,
@@ -199,6 +202,7 @@ export function syncMemberRecord({ discordId, username, globalName, avatar, role
       avatar ?? null,
       JSON.stringify(roles),
       effectiveTier,
+      hasWlRole ?? 0,
       now,
       now
     );
